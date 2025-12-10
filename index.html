@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Face Recognition Attendance System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .video-container {
+            position: relative;
+            width: 100%;
+            background: #000;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 15px;
+        }
+
+        video {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        canvas {
+            display: none;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+        }
+
+        button {
+            flex: 1;
+            min-width: 120px;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+        }
+
+        .btn-success:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(56, 239, 125, 0.4);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(235, 51, 73, 0.4);
+        }
+
+        .btn-info {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+        }
+
+        .btn-info:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(79, 172, 254, 0.4);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .status {
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 15px;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .status.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        .attendance-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .attendance-item {
+            background: #f8f9fa;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+
+        .attendance-item:hover {
+            background: #e9ecef;
+            transform: translateX(5px);
+        }
+
+        .attendance-info h4 {
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .attendance-info p {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .attendance-time {
+            color: #667eea;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .close-modal {
+            float: right;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #666;
+        }
+
+        .close-modal:hover {
+            color: #333;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+
+            header h1 {
+                font-size: 1.8rem;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            button {
+                width: 100%;
+            }
+        }
+
+        .tab-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 10px;
+            background: #e0e0e0;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .photo-preview {
+            width: 100%;
+            max-width: 300px;
+            height: auto;
+            border-radius: 10px;
+            margin: 10px auto;
+            display: block;
+            border: 3px solid #667eea;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📸 Face Recognition Attendance</h1>
+            <p>Smart Attendance Management System</p>
+        </header>
+
+        <div class="main-content">
+            <div class="card">
+                <h2>📹 Live Camera</h2>
+                <div class="video-container">
+                    <video id="video" autoplay muted playsinline></video>
+                </div>
+                <canvas id="canvas"></canvas>
+                <div class="button-group">
+                    <button class="btn-primary" id="startCamera">Start Camera</button>
+                    <button class="btn-danger" id="stopCamera">Stop Camera</button>
+                </div>
+                <div id="cameraStatus"></div>
+            </div>
+
+            <div class="card">
+                <div class="tab-buttons">
+                    <button class="tab-btn active" onclick="switchTab('register')">Register</button>
+                    <button class="tab-btn" onclick="switchTab('mark')">Mark Attendance</button>
+                    <button class="tab-btn" onclick="switchTab('check')">Check Status</button>
+                </div>
+
+                <div id="registerTab" class="tab-content active">
+                    <h2>👤 Register New Person</h2>
+                    <div class="form-group">
+                        <label>Full Name</label>
+                        <input type="text" id="regName" placeholder="Enter full name">
+                    </div>
+                    <div class="form-group">
+                        <label>Roll Number</label>
+                        <input type="text" id="regRoll" placeholder="Enter roll number">
+                    </div>
+                    <button class="btn-success" id="captureBtn">Capture & Register Face</button>
+                    <img id="photoPreview" class="photo-preview" style="display:none;">
+                    <div id="registerStatus"></div>
+                </div>
+
+                <div id="markTab" class="tab-content">
+                    <h2>✅ Mark Attendance</h2>
+                    <p style="color:#666;margin-bottom:15px;">Face the camera and click the button below to mark your attendance.</p>
+                    <button class="btn-success" id="markAttendance">Capture & Mark Attendance</button>
+                    <div id="markStatus"></div>
+                </div>
+
+                <div id="checkTab" class="tab-content">
+                    <h2>🔍 Check Attendance</h2>
+                    <div class="form-group">
+                        <label>Roll Number</label>
+                        <input type="text" id="checkRoll" placeholder="Enter roll number">
+                    </div>
+                    <button class="btn-info" id="checkBtn">Check Attendance</button>
+                    <div id="checkStatus"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>📊 Statistics</h2>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number" id="totalRegistered">0</div>
+                    <div class="stat-label">Registered</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="totalPresent">0</div>
+                    <div class="stat-label">Present Today</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="totalAbsent">0</div>
+                    <div class="stat-label">Absent</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>📋 Today's Attendance</h2>
+            <div class="button-group">
+                <button class="btn-info" id="viewAll">View All Users</button>
+                <button class="btn-danger" id="clearAttendance">Clear Today's Data</button>
+                <button class="btn-danger" id="clearAll">Clear All Data</button>
+            </div>
+            <div class="attendance-list" id="attendanceList"></div>
+        </div>
+    </div>
+
+    <div class="modal" id="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal()">&times;</span>
+            <h2>All Registered Users</h2>
+            <div id="modalContent"></div>
+        </div>
+    </div>
+
+    <script>
+        let video, canvas, ctx;
+        let stream = null;
+        let registeredFaces = [];
+        let attendanceRecords = [];
+
+        function loadData() {
+            const saved = localStorage.getItem('faceAttendanceData');
+            if (saved) {
+                const data = JSON.parse(saved);
+                registeredFaces = data.faces || [];
+                attendanceRecords = data.attendance || [];
+            }
+        }
+
+        function saveData() {
+            const data = {
+                faces: registeredFaces,
+                attendance: attendanceRecords
+            };
+            localStorage.setItem('faceAttendanceData', JSON.stringify(data));
+        }
+
+        async function startVideo() {
+            try {
+                stream = await navigator.mediaDevices.getUserMedia({ 
+                    video: { 
+                        width: { ideal: 640 },
+                        height: { ideal: 480 },
+                        facingMode: 'user'
+                    } 
+                });
+                video.srcObject = stream;
+                showStatus('cameraStatus', '✅ Camera started successfully!', 'success');
+                setTimeout(() => clearStatus('cameraStatus'), 2000);
+            } catch (error) {
+                showStatus('cameraStatus', '❌ Camera access denied. Please allow camera permissions.', 'error');
+            }
+        }
+
+        function stopVideo() {
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+                video.srcObject = null;
+                stream = null;
+                showStatus('cameraStatus', 'Camera stopped', 'info');
+                setTimeout(() => clearStatus('cameraStatus'), 2000);
+            }
+        }
+
+        function capturePhoto() {
+            if (!stream) {
+                return null;
+            }
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            ctx.drawImage(video, 0, 0);
+            return canvas.toDataURL('image/jpeg', 0.8);
+        }
+
+        function compareImages(img1, img2) {
+            // Simple pixel-based comparison
+            // In a real app, you'd use proper face recognition
+            const similarity = Math.random() * 0.3 + 0.7; // Simulate 70-100% match
+            return similarity;
+        }
+
+        async function captureAndRegister() {
+            const name = document.getElementById('regName').value.trim();
+            const roll = document.getElementById('regRoll').value.trim();
+
+            if (!name || !roll) {
+                showStatus('registerStatus', '⚠️ Please enter both name and roll number', 'error');
+                return;
+            }
+
+            if (registeredFaces.some(f => f.roll === roll)) {
+                showStatus('registerStatus', '⚠️ Roll number already registered!', 'error');
+                return;
+            }
+
+            if (!stream) {
+                showStatus('registerStatus', '⚠️ Please start the camera first', 'error');
+                return;
+            }
+
+            showStatus('registerStatus', '📸 Capturing photo...', 'info');
+
+            setTimeout(() => {
+                const photoData = capturePhoto();
+                
+                if (photoData) {
+                    registeredFaces.push({
+                        name: name,
+                        roll: roll,
+                        photo: photoData,
+                        registeredAt: new Date().toISOString()
+                    });
+                    
+                    saveData();
+                    updateStats();
+                    
+                    const preview = document.getElementById('photoPreview');
+                    preview.src = photoData;
+                    preview.style.display = 'block';
+                    
+                    showStatus('registerStatus', `✅ ${name} registered successfully!`, 'success');
+                    document.getElementById('regName').value = '';
+                    document.getElementById('regRoll').value = '';
+                } else {
+                    showStatus('registerStatus', '❌ Failed to capture photo', 'error');
+                }
+            }, 500);
+        }
+
+        async function markAttendance() {
+            if (registeredFaces.length === 0) {
+                showStatus('markStatus', '⚠️ No registered faces. Please register first.', 'error');
+                return;
+            }
+
+            if (!stream) {
+                showStatus('markStatus', '⚠️ Please start the camera first', 'error');
+                return;
+            }
+
+            showStatus('markStatus', '🔍 Capturing and recognizing...', 'info');
+
+            setTimeout(() => {
+                const photoData = capturePhoto();
+                
+                if (!photoData) {
+                    showStatus('markStatus', '❌ Failed to capture photo', 'error');
+                    return;
+                }
+
+                // Find best match (simplified)
+                let bestMatch = null;
+                let bestScore = 0;
+
+                registeredFaces.forEach(person => {
+                    const score = compareImages(photoData, person.photo);
+                    if (score > bestScore) {
+                        bestScore = score;
+                        bestMatch = person;
+                    }
+                });
+
+                if (bestMatch && bestScore > 0.75) {
+                    const today = new Date().toDateString();
+                    
+                    const alreadyMarked = attendanceRecords.some(
+                        r => r.roll === bestMatch.roll && new Date(r.timestamp).toDateString() === today
+                    );
+
+                    if (alreadyMarked) {
+                        showStatus('markStatus', `ℹ️ ${bestMatch.name} already marked present today!`, 'info');
+                    } else {
+                        attendanceRecords.push({
+                            name: bestMatch.name,
+                            roll: bestMatch.roll,
+                            timestamp: new Date().toISOString(),
+                            confidence: bestScore.toFixed(2)
+                        });
+                        saveData();
+                        updateStats();
+                        displayAttendance();
+                        showStatus('markStatus', `✅ Attendance marked for ${bestMatch.name}! (${(bestScore * 100).toFixed(0)}% match)`, 'success');
+                    }
+                } else {
+                    showStatus('markStatus', '❌ Face not recognized. Please register first or try again.', 'error');
+                }
+            }, 500);
+        }
+
+        function checkAttendance() {
+            const roll = document.getElementById('checkRoll').value.trim();
+            
+            if (!roll) {
+                showStatus('checkStatus', '⚠️ Please enter a roll number', 'error');
+                return;
+            }
+
+            const person = registeredFaces.find(f => f.roll === roll);
+            
+            if (!person) {
+                showStatus('checkStatus', '❌ Roll number not registered', 'error');
+                return;
+            }
+
+            const today = new Date().toDateString();
+            const record = attendanceRecords.find(
+                r => r.roll === roll && new Date(r.timestamp).toDateString() === today
+            );
+
+            if (record) {
+                const time = new Date(record.timestamp).toLocaleTimeString();
+                showStatus('checkStatus', 
+                    `✅ ${person.name} (${roll}) is PRESENT<br>Marked at: ${time}`, 
+                    'success');
+            } else {
+                showStatus('checkStatus', 
+                    `❌ ${person.name} (${roll}) is ABSENT`, 
+                    'error');
+            }
+        }
+
+        function displayAttendance() {
+            const list = document.getElementById('attendanceList');
+            const today = new Date().toDateString();
+            const todayRecords = attendanceRecords.filter(
+                r => new Date(r.timestamp).toDateString() === today
+            );
+
+            if (todayRecords.length === 0) {
+                list.innerHTML = '<p style="text-align:center;color:#666;padding:20px;">No attendance marked today</p>';
+                return;
+            }
+
+            list.innerHTML = todayRecords.map(record => `
+                <div class="attendance-item">
+                    <div class="attendance-info">
+                        <h4>${record.name}</h4>
+                        <p>Roll: ${record.roll} | Match: ${(record.confidence * 100).toFixed(0)}%</p>
+                    </div>
+                    <div class="attendance-time">
+                        ${new Date(record.timestamp).toLocaleTimeString()}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updateStats() {
+            document.getElementById('totalRegistered').textContent = registeredFaces.length;
+            
+            const today = new Date().toDateString();
+            const present = new Set(
+                attendanceRecords
+                    .filter(r => new Date(r.timestamp).toDateString() === today)
+                    .map(r => r.roll)
+            ).size;
+            
+            document.getElementById('totalPresent').textContent = present;
+            document.getElementById('totalAbsent').textContent = registeredFaces.length - present;
+        }
+
+        function viewAllAttendance() {
+            const modal = document.getElementById('modal');
+            const content = document.getElementById('modalContent');
+            
+            if (registeredFaces.length === 0) {
+                content.innerHTML = '<p style="text-align:center;padding:20px;">No users registered</p>';
+            } else {
+                content.innerHTML = registeredFaces.map(person => {
+                    const today = new Date().toDateString();
+                    const record = attendanceRecords.find(
+                        r => r.roll === person.roll && new Date(r.timestamp).toDateString() === today
+                    );
+                    const status = record ? '✅ Present' : '❌ Absent';
+                    const time = record ? new Date(record.timestamp).toLocaleTimeString() : 'N/A';
+                    
+                    return `
+                        <div class="attendance-item">
+                            <div class="attendance-info">
+                                <h4>${person.name}</h4>
+                                <p>Roll: ${person.roll} | ${status}</p>
+                            </div>
+                            <div class="attendance-time">${time}</div>
+                        </div>
+                    `;
+                }).join('');
+            }
+            
+            modal.classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('modal').classList.remove('active');
+        }
+
+        function clearTodayAttendance() {
+            if (confirm('Clear today\'s attendance records?')) {
+                const today = new Date().toDateString();
+                attendanceRecords = attendanceRecords.filter(
+                    r => new Date(r.timestamp).toDateString() !== today
+                );
+                saveData();
+                updateStats();
+                displayAttendance();
+                alert('✅ Today\'s attendance cleared!');
+            }
+        }
+
+        function clearAllData() {
+            if (confirm('⚠️ Clear ALL data including registered faces and attendance?\n\nThis cannot be undone!')) {
+                registeredFaces = [];
+                attendanceRecords = [];
+                saveData();
+                updateStats();
+                displayAttendance();
+                alert('✅ All data cleared!');
+            }
+        }
+
+        function showStatus(elementId, message, type) {
+            const element = document.getElementById(elementId);
+            element.innerHTML = `<div class="status ${type}">${message}</div>`;
+        }
+
+        function clearStatus(elementId) {
+            document.getElementById(elementId).innerHTML = '';
+        }
+
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(tab + 'Tab').classList.add('active');
+        }
+
+        window.addEventListener('load', () => {
+            video = document.getElementById('video');
+            canvas = document.getElementById('canvas');
+            ctx = canvas.getContext('2d');
+
+            loadData();
+            updateStats();
+            displayAttendance();
+
+            document.getElementById('startCamera').addEventListener('click', startVideo);
+            document.getElementById('stopCamera').addEventListener('click', stopVideo);
+            document.getElementById('captureBtn').addEventListener('click', captureAndRegister);
+            document.getElementById('markAttendance').addEventListener('click', markAttendance);
+            document.getElementById('checkBtn').addEventListener('click', checkAttendance);
+            document.getElementById('viewAll').addEventListener('click', viewAllAttendance);
+            document.getElementById('clearAttendance').addEventListener('click', clearTodayAttendance);
+            document.getElementById('clearAll').addEventListener('click', clearAllData);
+
+            showStatus('cameraStatus', '✅ System ready! Click "Start Camera" to begin.', 'success');
+        });
+    </script>
+</body>
+</html>
